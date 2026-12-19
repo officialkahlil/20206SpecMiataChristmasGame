@@ -19,7 +19,40 @@ textarea:focus{outline:.35cqw solid #63e6cc}button{font:inherit;font-size:2cqw;b
 <button id="more" hidden></button><form id="report" hidden autocomplete="off"><textarea id="account" aria-labelledby="message" required maxlength="2000" spellcheck="false" placeholder="From the driver’s seat…"></textarea><button id="send" disabled>Submit statement ▶</button></form>
 <div id="clock" role="timer"></div><small id="hint"></small>
 </div></section></div>
-<footer><span><b>↑</b> Gas</span><span><b>↓</b> Brake</span><span><b>←</b> <b>→</b> Steer</span><span><b>P</b> Pause</span><span><b>R</b> Restart</span><span><b>M</b> <span id="sound">Sound on</span></span><span><b>N</b> <span id="song">Music on</span></span></footer></main>
+<footer><span><b>↑</b> Gas</span><span><b>↓</b> Brake</span><span><b>←</b> <b>→</b> Steer</span><span><b>P</b> Pause</span><span><b>R</b> Restart</span><span><b>M</b> <span id="sound">Sound on</span></span><span><b>B</b> <span id="song">Music on</span></span></footer><style>
+#pad{display:none}
+@media(any-pointer:coarse){
+body{height:auto;min-height:100dvh;overscroll-behavior:none}
+main{width:min(96vw, max(280px,calc(177.77dvh - 222px)));padding:5px 0}
+footer{display:none}
+#post[hidden]~*{display:none}
+main:has(#post[hidden]) #pad{display:block;width:min(96vw,920px);position:relative;left:50%;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad div{display:flex;justify-content:center;gap:6px;margin-top:9px}
+#pad button{background:#213453;color:white;font:bold 14px monospace;border-radius:10px;border:1px solid #546e92;box-shadow:0 3px #030918;touch-action:none;padding:0 6px;min-height:42px;flex:1;max-width:132px}
+#pad #drive button{height:clamp(54px,10dvh,86px);font-size:19px;max-width:110px}
+#pad #drive{justify-content:center}
+#pad #brake{margin-left:auto;background:#a92842}
+#pad #gas{background:#047765}
+#pad button.held,#pad button:active{background:#ffdb55!important;color:#101634;transform:translateY(2px)}
+#pad button:disabled{opacity:.55}
+main:has(#post:not([hidden])){width:min(96vw,166dvh)}
+#post:not([hidden]){position:fixed;inset:0;z-index:2;overflow:auto;padding:8px;align-items:safe center}
+#stage{container-type:normal}
+#panel,#panel.talk{width:min(94vw,820px);padding:clamp(15px,3vw,30px);font-size:clamp(16px,2.5vw,23px)}
+#panel.talk{padding-left:clamp(110px,26vw,249px)}
+#portrait{width:clamp(85px,21vw,198px)}
+#post h2,#post.holiday h2{font-size:clamp(21px,4vw,40px)}
+#post small{font-size:clamp(13px,2vw,17px)}
+#post button{font-size:16px;min-height:44px}
+#clock{font-size:34px}
+textarea{font-size:16px;height:105px}
+}
+</style>
+<section id="pad" aria-label="Touch controls">
+<div id="drive"><button data-dir="ArrowLeft" aria-label="Left">◀</button><button data-dir="ArrowRight" aria-label="Right">▶</button><button id="brake" data-dir="ArrowDown">Brake</button><button id="gas" data-dir="ArrowUp">Gas</button></div>
+<div><button id="pauseTouch">Pause</button><button id="resetTouch">Restart</button><button id="muteTouch">Sound on</button><button id="songTouch">Music on</button></div>
+</section>
+</main>
 <script>
 let g=c.getContext('2d'),M=Math,S=M.sin,C=M.cos,A=M.abs,rand=M.random,white='#fff9e5',ink='#101634',yellow='#ffdb55',red='#ff3246',green='#08786b',snow='#d9f6ff'
 function r(x,y,w,h,f){g.fillStyle=f;g.fillRect(M.round(x),M.round(y),w,h)}
@@ -65,7 +98,7 @@ g.save();g.translate(39,0);g.transform(1,-.045,-.12,1,0,0)
 for(let [t,y,n,f] of [['CHRISTMAS',84,54,white],['RC SPEC',142,66,red],['MIATA',209,82,white]]){
 g.font='1000 '+n+'px Arial,sans-serif';g.textAlign='left';g.lineWidth=10;g.lineJoin="round";g.strokeStyle=ink;g.strokeText(t,18,y+5);g.strokeText(t,18,y);g.fillStyle=f==red?'#9e143b':'#78aed3';g.fillText(t,18,y+5);g.fillStyle=f;g.fillText(t,18,y)}
 g.restore()
-r(44,247,228,44,ink);r(44,243,228,42,yellow);r(44,243,228,4,white);label('▶ SPACE TO RACE',158,271,21,ink)
+r(44,247,228,44,ink);r(44,243,228,42,yellow);r(44,243,228,4,white);label(touchUI?'▶ TAP TO RACE':'▶ SPACE TO RACE',158,271,21,ink)
 r(0,328,640,32,ink);label('1 PLAYER    ✦    30 CARS    ✦    1 LAP',320,349,14,white)}
 let pts=[[0,0],[850,0],[1220,-390],[980,-850],[350,-880],[0,-1300],[-550,-1280],[-830,-870],[-370,-530],[-750,-230],[-600,0]],path=[],L=0
 for(let i=0;i<pts.length;i++)for(let j=0;j<500;j++){
@@ -94,7 +127,7 @@ function unlock(){
  if(ac.state==='suspended')ac.resume()
  levels()
 }
-function levels(){
+function levels(){refreshPad();
  document.getElementById('sound').textContent=muted?'Muted':'Sound on'
  document.getElementById('song').textContent=songs?'Music on':'Music off'
  if(!ac)return
@@ -117,7 +150,7 @@ function audioFrame(){
  if(time<0)return
  motor.frequency.setTargetAtTime(48+me.v*.34+(me.v%82)*.64,now,.04)
  rev.gain.setTargetAtTime(.045+me.v*.00035,now,.03)
- if(me.v>95&&(keys.ArrowDown||Math.abs(me.u)>136)&&now>lastSkid+.32){
+ if(me.v>95&&(down('ArrowDown')||Math.abs(me.u)>136)&&now>lastSkid+.32){
  note(880,.21,.044,'sawtooth',0,fx,355);note(0,.19,.056);lastSkid=now}
  if(next<now)next=now
  while(next<now+.09){
@@ -153,7 +186,7 @@ function drawOfficial(){
 }
 drawOfficial()
 function scene(name,titleText,body,hint='',seconds=0){
- mode=name;keys={};quiet()
+ mode=name;keys={};releasePad();quiet()
  deadline=seconds?performance.now()+seconds*1000:0
  el('more').hidden=name!=='lecture';let talk=name==='lecture'||name==='interview'||name==='review',holiday=name==='holiday'
  el('post').hidden=false;el('post').className=holiday?'holiday':''
@@ -191,7 +224,7 @@ function advance(){
  if(mode==='waiting')interview()
  else if(mode==='review'){scene('verdict','Officials’ decision','The racing officials have decided that “it was a racing incident”.','No further action. Results are final.',7);note(660,.5,.12)}
  else if(mode==='verdict'){
- scene('holiday','Merry Christmas and Happy New Year','See you on the starting grid!','SPACE  •  Race again')
+ scene('holiday','Merry Christmas and Happy New Year','See you on the starting grid!',touchUI?'Tap to race again':'SPACE  •  Race again')
  ;[523,659,784,1047,988,784,880,1047].forEach((f,i)=>note(f,.58,.2,'triangle',i*.19))
  }
 }
@@ -211,27 +244,51 @@ function winter(t){
 }
 function finish(){scene('waiting','⚠ RESULTS ARE UNOFFICIAL','You’ve been selected to speak with the racing officials. Please wait for your interview.','Interview begins when the timer reaches zero.',30);[523,659,784,1047,784,1047].forEach((h,i)=>note(h,i===5?.7:.25,.14,'triangle',i*.114))}
 
-function start(){boosted=false;page=0;deadline=0;el('post').hidden=true;document.querySelector('footer').hidden=false;unlock();beat=next=0;count=4;time=-3;hits=0;place=28;mode='race';quiet();cars=Array.from({length:30},(_,i)=>({s:-25-42*M.floor(i/5),l:(i%5-2)*31,v:0,u:0,id:i,cool:0,spin:0,top:172+rand()*52,f:[yellow,'#32e8c5','#f885df','#659aff',white,'#ff873d'][i%6]}));me=cars[27];me.f=red}
+function start(){boosted=false;page=0;deadline=0;el('post').hidden=true;document.querySelector('footer').hidden=false;unlock();beat=next=0;count=4;time=-3;hits=0;place=28;mode='race';releasePad();quiet();cars=Array.from({length:30},(_,i)=>({s:-25-42*M.floor(i/5),l:(i%5-2)*31,v:0,u:0,id:i,cool:0,spin:0,top:172+rand()*52,f:[yellow,'#32e8c5','#f885df','#659aff',white,'#ff873d'][i%6]}));me=cars[27];me.f=red}
 onkeydown=e=>{let k=e.code;if(mode==='interview')return;
 if(mode==='lecture'&&['Space','Enter'].includes(k)){e.preventDefault();if(!e.repeat)interview();return}
-if(mode==='race'&&k==='KeyA'&&!e.repeat&&!boosted&&!e.ctrlKey&&!e.metaKey&&!e.altKey){boosted=true;me.v*=2;return}
-if(!['title','race','paused','holiday'].includes(mode)&&!['KeyM','KeyN'].includes(k))return;
+if(mode==='race'&&k==='KeyN'&&!e.repeat&&!boosted&&!e.ctrlKey&&!e.metaKey&&!e.altKey){boosted=true;me.v*=2;return}
+if(!['title','race','paused','holiday'].includes(mode)&&!['KeyM','KeyB'].includes(k))return;
 if(k.startsWith('Arrow')||k=='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;
-if(k==='KeyM'||k==='KeyN'){unlock();if(k==='KeyM')muted=!muted;else songs=!songs;levels();return}
-if(k=='KeyR'||k=='Space'&&['title','holiday'].includes(mode))start();if(k=='KeyP'&&['paused','race'].includes(mode))mode=mode=='race'?'paused':'race';levels()}
-onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};if(mode=='race')mode='paused';levels()}
+if(k==='KeyM'||k==='KeyB'){unlock();if(k==='KeyM')muted=!muted;else songs=!songs;levels();return}
+if(k=='KeyR'||k=='Space'&&['title','holiday'].includes(mode))start();if(k=='KeyP'&&['paused','race'].includes(mode)){releasePad();mode=mode=='race'?'paused':'race'}levels()}
+onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};releasePad();if(mode=='race')mode='paused';levels()}
 c.onclick=()=>{if(mode=='title'||mode=='holiday')start()}
+const touchUI=window.matchMedia?.('(any-pointer:coarse)').matches
+const fingers=new Map(),directions=Array.from(document.querySelectorAll('[data-dir]'))
+function down(key){return keys[key]||Array.from(fingers.values()).some(b=>b.dataset.dir===key)?1:0}
+function refreshPad(){
+ for(const b of directions)b.classList.toggle('held',Array.from(fingers.values()).includes(b))
+ el('pauseTouch').textContent=mode==='paused'?'Resume':'Pause'
+ el('pauseTouch').disabled=mode==='title'
+ el('resetTouch').textContent=mode==='title'?'Start':'Restart'
+ el('muteTouch').textContent=muted?'Muted':'Sound on'
+ el('songTouch').textContent=songs?'Music on':'Music off'
+}
+function releasePad(){fingers.clear();refreshPad()}
+for(const b of directions){
+ b.onpointerdown=e=>{
+ if(mode!=='race'||e.button!==0)return
+ e.preventDefault();b.setPointerCapture(e.pointerId);fingers.set(e.pointerId,b);refreshPad()
+ }
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{fingers.delete(e.pointerId);refreshPad()}
+}
+el('pad').oncontextmenu=e=>e.preventDefault()
+for(const [id,code] of Object.entries({pauseTouch:'KeyP',resetTouch:'KeyR',muteTouch:'KeyM',songTouch:'KeyB'})){
+ el(id).onclick=e=>{e.currentTarget.blur();onkeydown({code,preventDefault(){}});keys[code]=0}
+}
+refreshPad()
 function step(dt){
 time+=dt;if(time<0)return
 for(let a of cars){
 if(a.s>=L)continue;let human=a===me,delta=me.s-a.s,attack=!human&&A(delta)<58&&a.cool<=0&&me.v>50
 a.cool-=dt;a.spin=M.max(0,a.spin-dt)
-let target=human?((keys.ArrowRight||0)-(keys.ArrowLeft||0))*158:attack?M.sign(me.l-a.l)*122:((a.id%5-2)*30+19*S(time+a.id)-a.l)*2
+let target=human?((down('ArrowRight')||0)-(down('ArrowLeft')||0))*158:attack?M.sign(me.l-a.l)*122:((a.id%5-2)*30+19*S(time+a.id)-a.l)*2
 let curve=at(a.s+30).a-at(a.s).a
 a.u+=(target-a.u)*dt*6;a.l+=(a.u-S(curve)*a.v*1.5)*dt
-let factor=human&&boosted?2:1;let top=human?keys.ArrowDown?0:keys.ArrowUp?246*factor:0:a.top+(attack&&delta>0?38:0)
+let factor=human&&boosted?2:1;let top=human?down('ArrowDown')?0:down('ArrowUp')?246*factor:0:a.top+(attack&&delta>0?38:0)
 if(A(a.l)>81)top*=.48
-a.v+=M.max(-dt*factor*(human&&keys.ArrowDown?290:125),M.min(dt*factor*(human?120:94),top-a.v))
+a.v+=M.max(-dt*factor*(human&&down('ArrowDown')?290:125),M.min(dt*factor*(human?120:94),top-a.v))
 if(A(a.l)>90){a.l=M.sign(a.l)*89;a.u*=-.5;a.v*=.89}
 a.s+=dt*a.v
 }
@@ -254,7 +311,7 @@ g.restore()
 r(8,8,124,32,ink);label(place+' / 30',70,31,21,yellow);r(244,8,152,28,ink);label('LAP 1/1  '+M.max(0,time).toFixed(1)+'s',320,27,14)
 r(520,8,112,80,'#101634e8');g.beginPath();for(let q of path)g.lineTo(568+q.x*.046,78+q.y*.046);g.strokeStyle=white;g.lineWidth=3;g.stroke();r(564+p.x*.046,74+p.y*.046,8,8,red)
 r(8,333,624,18,ink);r(12,337,616*M.max(0,me.s/L),10,yellow)
-if(mode==='paused'||mode==='race'&&time<.65){g.save();if(mode=="race")g.translate(0,-88);r(172,127,296,96,'#101634ef');label(mode=='paused'?'PAUSED':time<0?M.ceil(-time):'GO!',320,175,32,yellow);label(mode=='paused'?'P TO RESUME':'HOLD ↑ TO ACCELERATE',320,204,15);g.restore()}}
+if(mode==='paused'||mode==='race'&&time<.65){g.save();if(mode=="race")g.translate(0,-88);r(172,127,296,96,'#101634ef');label(mode=='paused'?'PAUSED':time<0?M.ceil(-time):'GO!',320,175,32,yellow);label(mode=='paused'?(touchUI?'TAP RESUME':'P TO RESUME'):(touchUI?'HOLD GAS':'HOLD ↑ TO ACCELERATE'),320,204,15);g.restore()}}
 function frame(t){let dt=M.min(.08,(t-previous)/1000);previous=t;advance();if(mode==='holiday')winter(t);else if(mode=='title')title();else{while(dt>0&&mode=='race'){step(M.min(dt,.008));dt-=.008}audioFrame();race()}
 for(let i=0;i<90;i++)r((i*173+t*.012)%640,(i*71+t*(.017+i%4*.009))%360,2,2,'#ffffff9c');requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
