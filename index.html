@@ -1,6 +1,25 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Christmas RC Spec Miata</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#080e21;color:white;display:grid;place-items:center;height:100dvh;font:bold 14px monospace}main{width:min(96vw,146vh,1200px)}canvas{display:block;width:100%;image-rendering:pixelated;outline:3px solid #354866;box-shadow:0 14px 60px #0009}footer{display:flex;justify-content:center;gap:2vw;margin-top:22px;color:#bacbe0;flex-wrap:wrap;font-size:clamp(10px,1.15vw,16px)}b{color:white;background:#202e49;border:1px solid #486184;border-bottom-width:3px;padding:4px 8px;border-radius:4px}</style>
-<main><canvas width=640 height=360 id=c></canvas><footer><span><b>↑</b> Gas</span><span><b>↓</b> Brake</span><span><b>←</b> <b>→</b> Steer</span><span><b>P</b> Pause</span><span><b>R</b> Restart</span><span><b>M</b> <span id="sound">Sound on</span></span><span><b>N</b> <span id="song">Music on</span></span></footer></main>
+<main><div id="stage"><canvas width=640 height=360 id=c></canvas><style>
+#stage{position:relative;container-type:inline-size}#post{position:absolute;inset:0;background:#08132ab8;display:grid;place-items:center;font-size:2.45cqw;color:#fff9e5;text-align:center}
+#post[hidden],footer[hidden],#post [hidden]{display:none}
+#panel{background:#101934;border:.45cqw solid #86bbda;box-shadow:0 1cqw #080e21;width:84%;padding:3cqw;position:relative}
+#panel:before{content:"";position:absolute;inset:0 0 auto;height:1cqw;background:repeating-linear-gradient(110deg,#e9354f 0 2cqw,#fff9e5 2cqw 4cqw)}
+#post h2{margin:1cqw 0 2cqw;color:#ffdb55;font-size:3.6cqw}#post p{margin:1.6cqw auto;line-height:1.35}
+#post small{font-size:1.8cqw;color:#aee2ff}#clock{font-size:5.2cqw;color:#ffdb55;margin:1.4cqw 0}
+#panel.talk{width:94%;padding:3cqw 3cqw 3cqw 32cqw;text-align:left}
+#portrait{position:absolute;left:2.5cqw;width:27cqw;top:50%;transform:translateY(-50%);outline:0;box-shadow:none}
+textarea{width:100%;height:14cqw;font:normal 2cqw monospace;resize:none;background:#f7faff;color:#101934;padding:1cqw;border:0;display:block;margin:1.8cqw 0}
+textarea:focus{outline:.35cqw solid #63e6cc}button{font:inherit;font-size:2cqw;background:#ffdb55;color:#101934;border:none;padding:1cqw 2cqw;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+#post.holiday{background:transparent}#post.holiday #panel{background:#101934eb;border-color:#ffdb55}#post.holiday h2{font-size:5.3cqw;text-shadow:0 .5cqw #a51535}
+</style>
+<section id="post" hidden><div id="panel">
+<canvas id="portrait" width="144" height="184" hidden aria-label="Grey-bearded SCCA racing official in a red cap"></canvas>
+<div aria-live="polite"><small id="result"></small><h2 id="headline"></h2><p id="message"></p></div>
+<button id="more" hidden></button><form id="report" hidden autocomplete="off"><textarea id="account" aria-labelledby="message" required maxlength="2000" spellcheck="false" placeholder="From the driver’s seat…"></textarea><button id="send" disabled>Submit statement ▶</button></form>
+<div id="clock" role="timer"></div><small id="hint"></small>
+</div></section></div>
+<footer><span><b>↑</b> Gas</span><span><b>↓</b> Brake</span><span><b>←</b> <b>→</b> Steer</span><span><b>P</b> Pause</span><span><b>R</b> Restart</span><span><b>M</b> <span id="sound">Sound on</span></span><span><b>N</b> <span id="song">Music on</span></span></footer></main>
 <script>
 let g=c.getContext('2d'),M=Math,S=M.sin,C=M.cos,A=M.abs,rand=M.random,white='#fff9e5',ink='#101634',yellow='#ffdb55',red='#ff3246',green='#08786b',snow='#d9f6ff'
 function r(x,y,w,h,f){g.fillStyle=f;g.fillRect(M.round(x),M.round(y),w,h)}
@@ -111,14 +130,97 @@ function audioFrame(){
  }
 }
 function quiet(){if(ac)rev.gain.setTargetAtTime(0,ac.currentTime,.012);levels()}
-function finish(){mode='end';quiet();[523,659,784,1047,784,1047].forEach((h,i)=>note(h,i===5?.7:.25,.14,'triangle',i*.114))}
+const el=id=>document.getElementById(id)
+let deadline=0
+function drawOfficial(){
+ const old=g;g=el('portrait').getContext('2d')
+ const skin='#ecad83',shade='#bd735d',gray='#a1acbc',silver='#dce4ec'
+ r(0,0,144,184,'#264468')
+ for(let i=0;i<12;i++)for(let j=0;j<2;j++)r(i*12,j*12,12,12,(i+j)%2?white:ink)
+ poly('#cb233e',0,184,0,147,51,124,93,124,144,147,144,184)
+ r(0,151,144,6,white);r(69,140,6,44,ink)
+ r(25,49,94,61,gray);r(21,74,102,23,shade);r(33,51,78,65,skin)
+ for(let x of [36,76]){
+ r(x,65,29,5,silver);r(x,73,32,20,ink);r(x+3,76,26,14,'#f3d6ae');r(x+13,78,5,9,ink);r(x+5,77,5,3,white)}
+ r(68,77,8,4,ink);r(65,90,14,10,shade)
+ poly(gray,28,94,48,105,96,105,116,94,111,126,95,147,73,159,48,146,32,125)
+ poly(silver,34,101,66,110,110,101,100,131,89,139,86,133,73,153,60,136,55,141,41,124)
+ r(57,112,30,8,ink);r(63,119,18,3,shade)
+ poly(white,42,118,56,102,72,100,88,102,102,118,72,110)
+ r(30,33,84,24,'#d21937');r(40,24,64,17,red);r(23,51,98,9,'#8c1b34')
+ label('SCCA',72,45,19);label('RACE OFFICIAL',72,176,15)
+ g=old
+}
+drawOfficial()
+function scene(name,titleText,body,hint='',seconds=0){
+ mode=name;keys={};quiet()
+ deadline=seconds?performance.now()+seconds*1000:0
+ el('more').hidden=name!=='lecture';let talk=name==='lecture'||name==='interview'||name==='review',holiday=name==='holiday'
+ el('post').hidden=false;el('post').className=holiday?'holiday':''
+ el('panel').className=talk?'talk':''
+ el('portrait').hidden=!talk;el('report').hidden=name!=='interview'
+ document.querySelector('footer').hidden=true
+ el('headline').textContent=titleText;el('message').textContent=body;el('hint').textContent=hint
+ el('result').textContent=holiday?'★  CHRISTMAS RC SPEC MIATA  ★':talk?'SCCA  /  STEWARDS’ OFFICE':'FINISH  •  P'+place+' / 30  •  '+time.toFixed(2)+'s'
+ el('clock').hidden=!seconds||name==='verdict';el('clock').textContent='00:'+seconds
+ if(name==='interview'){el('account').focus();note(784,.3,.12)}
+}
+let boosted=false,page=0
+const speech=[
+'Driver, we’re impounding your Miata. Tech will check the car, and we may test the gasoline. Leave the hood shut. And please tell your crew to put that turkey baster down.',
+'I was standing at pit exit. You went by in a pack of five. By the time I turned my head, you were alone. I thought my glasses were dirty. I cleaned them. You were farther ahead.',
+'Now, the word “Spec” is right there on the entry form. It means the fellow who hauled his car six hours on an open trailer gets the same shot at that trophy you do.',
+'That fellow spent Friday night on his back in a freezing paddock, setting his alignment. He found two tenths. Two tenths! You found a whole second between the starter’s stand and the first cone.',
+'Every December somebody tells me, “But it’s a Christmas race.” Yes, it is. That’s why there’s tinsel on the scales. The scales still work.',
+'We check the weight, we check the restrictor, and we check the fuel because you all agreed to the same rules. If I let one car slide, what do I tell the other twenty-nine drivers?',
+'And before you ask, “holiday blend” is a description I’ll accept on a bag of coffee. On a fuel sample, it buys you another hour in this office.',
+'My coffee’s cold, the corner workers are waiting for dinner, and I’ve got three witnesses who swear they heard sleigh bells on the back straight. All right. Let’s hear your side.'
+]
+function interview(){
+ if(boosted&&page<speech.length){
+ scene('lecture','Driver interview','“'+speech[page++]+'”')
+ el('more').textContent=(page===speech.length?'Give statement':'Continue')+' ▶  '+page+'/'+speech.length
+ el('more').focus()
+ }else scene('interview','Driver interview','“From your point of view, what happened out there on the track?”')
+}
+el('more').onclick=interview
+function advance(){
+ if(!deadline)return
+ let left=Math.ceil((deadline-performance.now())/1000)
+ if(left>0){el('clock').textContent='00:'+String(left).padStart(2,'0');return}
+ if(mode==='waiting')interview()
+ else if(mode==='review'){scene('verdict','Officials’ decision','The racing officials have decided that “it was a racing incident”.','No further action. Results are final.',7);note(660,.5,.12)}
+ else if(mode==='verdict'){
+ scene('holiday','Merry Christmas and Happy New Year','See you on the starting grid!','SPACE  •  Race again')
+ ;[523,659,784,1047,988,784,880,1047].forEach((f,i)=>note(f,.58,.2,'triangle',i*.19))
+ }
+}
+el('account').oninput=()=>el('send').disabled=!el('account').value.trim()
+el('report').onsubmit=e=>{
+ e.preventDefault()
+ if(mode!=='interview'||!el('account').value.trim())return
+ el('account').value='';el('send').disabled=true
+ scene('review','“Thank you, driver.”','“We’ll review the incident now. Please wait here for our decision.”','Results are still unofficial.',30)
+}
+el('post').onclick=()=>{if(mode==='holiday')start()}
+function winter(t){
+ r(0,0,640,360,'#142957');r(0,245,640,115,snow)
+ for(let x=0;x<650;x+=30)pine(x,256,80+40*S(x),true)
+ cabin(430,225);pine(32,302,210,true);pine(590,304,225,true)
+ for(let i=0;i<100;i++)r((173*i+t*.013)%640,(i*71+t*.043)%360,2,2,white)
+}
+function finish(){scene('waiting','⚠ RESULTS ARE UNOFFICIAL','You’ve been selected to speak with the racing officials. Please wait for your interview.','Interview begins when the timer reaches zero.',30);[523,659,784,1047,784,1047].forEach((h,i)=>note(h,i===5?.7:.25,.14,'triangle',i*.114))}
 
-function start(){unlock();beat=next=0;count=4;time=-3;hits=0;place=28;mode='race';quiet();cars=Array.from({length:30},(_,i)=>({s:-25-42*M.floor(i/5),l:(i%5-2)*31,v:0,u:0,id:i,cool:0,spin:0,top:172+rand()*52,f:[yellow,'#32e8c5','#f885df','#659aff',white,'#ff873d'][i%6]}));me=cars[27];me.f=red}
-onkeydown=e=>{let k=e.code;if(k.startsWith('Arrow')||k=='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;
+function start(){boosted=false;page=0;deadline=0;el('post').hidden=true;document.querySelector('footer').hidden=false;unlock();beat=next=0;count=4;time=-3;hits=0;place=28;mode='race';quiet();cars=Array.from({length:30},(_,i)=>({s:-25-42*M.floor(i/5),l:(i%5-2)*31,v:0,u:0,id:i,cool:0,spin:0,top:172+rand()*52,f:[yellow,'#32e8c5','#f885df','#659aff',white,'#ff873d'][i%6]}));me=cars[27];me.f=red}
+onkeydown=e=>{let k=e.code;if(mode==='interview')return;
+if(mode==='lecture'&&['Space','Enter'].includes(k)){e.preventDefault();if(!e.repeat)interview();return}
+if(mode==='race'&&k==='KeyA'&&!e.repeat&&!boosted&&!e.ctrlKey&&!e.metaKey&&!e.altKey){boosted=true;me.v*=2;return}
+if(!['title','race','paused','holiday'].includes(mode)&&!['KeyM','KeyN'].includes(k))return;
+if(k.startsWith('Arrow')||k=='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;
 if(k==='KeyM'||k==='KeyN'){unlock();if(k==='KeyM')muted=!muted;else songs=!songs;levels();return}
-if(k=='KeyR'||k=='Space'&&['title','end'].includes(mode))start();if(k=='KeyP'&&['paused','race'].includes(mode))mode=mode=='race'?'paused':'race';levels()}
+if(k=='KeyR'||k=='Space'&&['title','holiday'].includes(mode))start();if(k=='KeyP'&&['paused','race'].includes(mode))mode=mode=='race'?'paused':'race';levels()}
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};if(mode=='race')mode='paused';levels()}
-c.onclick=()=>{if(mode=='title'||mode=='end')start()}
+c.onclick=()=>{if(mode=='title'||mode=='holiday')start()}
 function step(dt){
 time+=dt;if(time<0)return
 for(let a of cars){
@@ -127,9 +229,9 @@ a.cool-=dt;a.spin=M.max(0,a.spin-dt)
 let target=human?((keys.ArrowRight||0)-(keys.ArrowLeft||0))*158:attack?M.sign(me.l-a.l)*122:((a.id%5-2)*30+19*S(time+a.id)-a.l)*2
 let curve=at(a.s+30).a-at(a.s).a
 a.u+=(target-a.u)*dt*6;a.l+=(a.u-S(curve)*a.v*1.5)*dt
-let top=human?keys.ArrowDown?0:keys.ArrowUp?246:0:a.top+(attack&&delta>0?38:0)
+let factor=human&&boosted?2:1;let top=human?keys.ArrowDown?0:keys.ArrowUp?246*factor:0:a.top+(attack&&delta>0?38:0)
 if(A(a.l)>81)top*=.48
-a.v+=M.max(-dt*(human&&keys.ArrowDown?290:125),M.min(dt*(human?120:94),top-a.v))
+a.v+=M.max(-dt*factor*(human&&keys.ArrowDown?290:125),M.min(dt*factor*(human?120:94),top-a.v))
 if(A(a.l)>90){a.l=M.sign(a.l)*89;a.u*=-.5;a.v*=.89}
 a.s+=dt*a.v
 }
@@ -152,8 +254,8 @@ g.restore()
 r(8,8,124,32,ink);label(place+' / 30',70,31,21,yellow);r(244,8,152,28,ink);label('LAP 1/1  '+M.max(0,time).toFixed(1)+'s',320,27,14)
 r(520,8,112,80,'#101634e8');g.beginPath();for(let q of path)g.lineTo(568+q.x*.046,78+q.y*.046);g.strokeStyle=white;g.lineWidth=3;g.stroke();r(564+p.x*.046,74+p.y*.046,8,8,red)
 r(8,333,624,18,ink);r(12,337,616*M.max(0,me.s/L),10,yellow)
-if(mode!='race'||time<.65){g.save();if(mode=="race")g.translate(0,-88);r(172,127,296,96,'#101634ef');label(mode=='end'?'FINISH  '+place+'/30':mode=='paused'?'PAUSED':time<0?M.ceil(-time):'GO!',320,175,32,yellow);label(mode=='end'?time.toFixed(2)+'s  •  SPACE TO RETRY':mode=='paused'?'P TO RESUME':'HOLD ↑ TO ACCELERATE',320,204,15);g.restore()}}
-function frame(t){let dt=M.min(.08,(t-previous)/1000);previous=t;if(mode=='title')title();else{while(dt>0&&mode=='race'){step(M.min(dt,.008));dt-=.008}audioFrame();race()}
+if(mode==='paused'||mode==='race'&&time<.65){g.save();if(mode=="race")g.translate(0,-88);r(172,127,296,96,'#101634ef');label(mode=='paused'?'PAUSED':time<0?M.ceil(-time):'GO!',320,175,32,yellow);label(mode=='paused'?'P TO RESUME':'HOLD ↑ TO ACCELERATE',320,204,15);g.restore()}}
+function frame(t){let dt=M.min(.08,(t-previous)/1000);previous=t;advance();if(mode==='holiday')winter(t);else if(mode=='title')title();else{while(dt>0&&mode=='race'){step(M.min(dt,.008));dt-=.008}audioFrame();race()}
 for(let i=0;i<90;i++)r((i*173+t*.012)%640,(i*71+t*(.017+i%4*.009))%360,2,2,'#ffffff9c');requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script>

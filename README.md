@@ -21,3 +21,7 @@ Open index.html directly for offline play. No build, server, network connection 
 - M toggles all audio. N toggles the soundtrack independently.
 
 The browser synthesizes the soundtrack and sound effects using Web Audio after the first start gesture. Use a current desktop browser with the tab unmuted.
+
+## After the checkered flag
+
+Wait 30 seconds for the driver interview. Type your account, then select Submit statement with the mouse or Tab and Enter. The game clears your statement immediately and never sends it anywhere. The stewards deliberate for 30 seconds. Their decision stays on screen for seven seconds before the holiday greeting. Press Space there to race again.
